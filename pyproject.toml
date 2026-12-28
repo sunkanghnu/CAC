@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fseval"
+version = "1.0.0"
+description = "Criterion-validity evaluation of feature-selection methods (CAC, TA, RBP)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "the authors" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[tool.setuptools]
+packages = ["fseval", "fseval.methods", "analysis"]
+
+[tool.setuptools.package-data]
+analysis = ["tables/*.csv", "tables/*.xlsx"]

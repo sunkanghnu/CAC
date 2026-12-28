@@ -1,0 +1,7 @@
+# Optional backends: install these only if you intend to run the methods below.
+# The rest of the framework works without them; a method whose backend is
+# missing raises a clear ImportError when it is selected.
+
+torch>=2.2                   # Concrete Autoencoder, and the MLP probe in metrics_ng20
+pyHSICLasso>=1.4.2           # HSIC-Lasso
+pyCausalFS>=0.23             # HITON-PC

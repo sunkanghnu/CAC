@@ -1,0 +1,16 @@
+# Core scientific stack plus the selector backends that ship as imports.
+numpy>=1.24,<3
+pandas>=1.5
+scipy>=1.10
+scikit-learn>=1.3
+joblib>=1.2
+PyYAML>=6.0
+matplotlib>=3.6
+
+# Criterion backends used directly by fseval (import names on the right)
+skfeature-chappers>=1.0.3     # import skfeature: SPEC and construct_W
+skrebate>=0.62                # ReliefF
+mrmr-selection>=0.2.7         # import mrmr: mRMR
+hdbscan>=0.8.33               # density-based clustering model (clustering task)
+rdata>=1.0                    # Riboflavin .RData
+xlrd>=2.0                     # Creditcard .xls conversion in data/prepare.py
