@@ -1,0 +1,269 @@
+# Feature-selection method registry. One module per method under
+# fseval/methods/, each exposing a class with the uniform interface:
+#   fit(X, y, X_org, context), ranking, select(n_features),
+#   criterion(X, y, selected, X_org)  -> criterion value l(S) for CAC.
+#
+# mode:      ranking = full ranking cached once, select(k) is a slice;
+#            search  = selection depends on k, cached per (method, k).
+# task_types: applicable tasks (classification / regression / clustering).
+# params:    defaults; override at runtime with --param key=value.
+
+
+methods:
+  variance:
+    module: fseval.methods.variance
+    class: VarianceSelector
+    display: Variance
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  sim_entropy:
+    module: fseval.methods.similarity_entropy
+    class: SimilarityEntropySelector
+    display: Sim Entropy
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  rep_entropy:
+    module: fseval.methods.representation_entropy
+    class: RepresentationEntropySelector
+    display: Rep Entropy
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  laplacian_score:
+    module: fseval.methods.laplacian_score
+    class: LaplacianScoreSelector
+    display: Lap Score
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  spectrum:
+    module: fseval.methods.spectrum
+    class: SpectrumSelector
+    display: SPECtrum
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  mutual_correlation:
+    module: fseval.methods.mutual_correlation
+    class: MutualCorrelationSelector
+    display: Mutual Corre
+    mode: search
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  mici:
+    module: fseval.methods.mici
+    class: MiciSelector
+    display: MICI
+    mode: search
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  mdcm:
+    module: fseval.methods.mdcm
+    class: MdcmSelector
+    display: MDCM
+    mode: search
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  linear_dependency:
+    module: fseval.methods.linear_dependency
+    class: LinearDependencySelector
+    display: Linear Depend
+    mode: search
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  mpmr:
+    module: fseval.methods.mpmr
+    class: MpmrSelector
+    display: MPMR
+    mode: search
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  mcfs:
+    module: fseval.methods.mcfs
+    class: McfsSelector
+    display: MCFS
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    # The LARS path length is max(256, dataset k_max) and uses all features;
+    # no 250-column candidate pool is applied (removed 2026-11-04).
+    params: {}
+
+  rspca:
+    module: fseval.methods.rspca
+    class: RspcaSelector
+    display: RSPCA
+    mode: search
+    task_types: [classification, regression, clustering]
+    params: {sigma: 0.1}
+
+  anova_f:
+    module: fseval.methods.anova_f
+    class: AnovaFSelector
+    display: ANOVA F
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  relieff:
+    module: fseval.methods.relieff
+    class: ReliefFSelector
+    display: ReliefF
+    mode: ranking
+    task_types: [classification]
+    params: {}
+
+  information_gain:
+    module: fseval.methods.information_gain
+    class: InformationGainSelector
+    display: Info Gain
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  mrmr:
+    module: fseval.methods.mrmr
+    class: MrMrSelector
+    display: MRMR
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  erfs:
+    module: fseval.methods.erfs
+    class: ErfsSelector
+    display: ERFS
+    mode: search
+    task_types: [classification, regression]
+    params: {}
+
+  # Additional 13 methods (30-method suite: high-dimensional / regression / DL).
+  cmim:
+    module: fseval.methods.cmim
+    class: CmimSelector
+    display: CMIM
+    mode: ranking
+    task_types: [classification, regression]
+    params: {crit_n_bins: auto}
+
+  disr:
+    module: fseval.methods.disr
+    class: DisrSelector
+    display: DISR
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  fcbf:
+    module: fseval.methods.fcbf
+    class: FcbfSelector
+    display: FCBF
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  dcor:
+    module: fseval.methods.dcor
+    class: DcorSelector
+    display: dCor
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  bahsic:
+    module: fseval.methods.bahsic
+    class: BahsicSelector
+    display: BAHSIC
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  ndfs:
+    module: fseval.methods.ndfs
+    class: NdfsSelector
+    display: NDFS
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  inf_fs:
+    module: fseval.methods.inffs
+    class: InfFsSelector
+    display: Inf-FS
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    params:
+      criterion_mode: auto            # auto: subset for small k, global for k>=15% p; global/subset force one semantic
+      global_min_ratio: 0.15
+      full_affinity: auto             # auto | always | never; exact subset lookup via full matrix
+      full_affinity_max_features: 6000
+      affinity_dtype: float64         # float64 (exact) | float32 (explicit trade-off)
+      subsample: false                # variance prescreen above max_features (approximate)
+      max_features: 4000
+
+  sis:
+    module: fseval.methods.sis
+    class: SisSelector
+    display: SIS
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  hiton_pc:
+    module: fseval.methods.hitonpc
+    class: HitonPcSelector
+    display: HITON-PC
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  fsmwk:
+    module: fseval.methods.fsmwk
+    class: FsmwkSelector
+    display: FS-MWK++
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  rrelieff:
+    module: fseval.methods.rrelieff
+    class: RReliefFSelector
+    display: RReliefF
+    mode: ranking
+    task_types: [regression]
+    params: {}
+
+  hsiclasso:
+    module: fseval.methods.hsiclasso
+    class: HsicLassoSelector
+    display: HSIC-Lasso
+    mode: ranking
+    task_types: [classification, regression]
+    params: {}
+
+  concrete_ae:
+    module: fseval.methods.concrete_ae
+    class: ConcreteAESelector
+    display: Concrete AE
+    mode: ranking
+    task_types: [classification, regression, clustering]
+    params: {}
+
+  cart:
+    module: fseval.methods.cart
+    class: CartSelector
+    display: CART Impurity
+    mode: ranking
+    task_types: [classification, regression]
+    params: {max_depth: 5, min_samples_leaf: 5, min_samples_leaf_regression: 1}

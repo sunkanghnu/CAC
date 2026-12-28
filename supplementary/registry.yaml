@@ -1,0 +1,164 @@
+version: 2
+updated: 2026-12-23
+numbering: SI-V4 (18 Supplementary Figs; 4 Supplementary Tables)
+root: supplementary
+experiments:
+  - id: SI-E01
+    package: SI-E01_geometric_separability
+    si_section: S1
+    title: Validation of CAC against geometric separability of feature subsets
+    outputs: [Supplementary Fig. 1]
+    code:
+      - supplementary/SI-E01_geometric_separability/geometry_analysis/geometry_cac_band.py
+    results:
+      - supplementary/SI-E01_geometric_separability/results/geometry_analysis/
+    final_assets: [si-fig1]
+    status: active
+  - id: SI-E02
+    package: SI-E02_statistical_comparison
+    si_section: S2
+    title: Statistical comparison of supervised and unsupervised criteria
+    outputs: [Supplementary Table 1]
+    code:
+      - supplementary/SI-E02_statistical_comparison/statistical_comparison.py
+    results:
+      - supplementary/SI-E02_statistical_comparison/results/s1_*.csv
+    final_assets: [Supplementary-Table 1]
+    status: active
+  - id: SI-E03
+    package: SI-E03_simulated_validation
+    si_section: S3
+    title: Validation on simulated data
+    outputs: [Supplementary Fig. 2]
+    code:
+      - analysis/synthetic.py
+    results:
+      - results/synthetic_fr.csv
+    final_assets: [si-fig2]
+    status: active
+  - id: SI-E04
+    package: SI-E04_stability_across_conditions
+    si_section: S4
+    title: Stability across evaluation conditions
+    outputs: [Supplementary Figs. 3-4; ED Fig. 4 source]
+    code:
+      - analysis/stability.py
+      - analysis/stability_ci.py
+      - supplementary/SI-E04_stability_across_conditions/within_dk_corr/cac_ta_within_dk.py
+    results:
+      - results/stability_summary.csv
+      - results/stability_ci.csv
+      - supplementary/SI-E04_stability_across_conditions/within_dk_corr/within_dk_cells.csv
+      - supplementary/SI-E04_stability_across_conditions/within_dk_corr/within_dk_summary.csv
+    final_assets: [si-fig3, si-fig4, ed-fig4]
+    status: active
+  - id: SI-E05
+    package: SI-E05_protocol_robustness
+    si_section: S5
+    title: Robustness to the CAC evaluation protocol
+    outputs: [Supplementary Figs. 5-9; Supplementary Table 2]
+    code:
+      - supplementary/SI-E05_protocol_robustness/metric_cac/
+      - supplementary/SI-E05_protocol_robustness/clustering_metrics/
+      - supplementary/SI-E05_protocol_robustness/tuned_cac.py
+    results:
+      - supplementary/SI-E05_protocol_robustness/results/metric_cac/
+      - supplementary/SI-E05_protocol_robustness/results/clustering_metrics/
+      - supplementary/SI-E05_protocol_robustness/results/tuned_cac/
+    final_assets: [si-fig5, si-fig6, si-fig7, si-fig8, si-fig9, Supplementary-Table 2]
+    status: active
+  - id: SI-E06
+    package: SI-E06_cluster_parameter_robustness
+    si_section: S6
+    title: Sensitivity analysis of parameter settings in clustering tasks
+    outputs: [Supplementary Figs. 10-12]
+    code:
+      - supplementary/SI-E06_cluster_parameter_robustness/scripts/scaling_sensitivity.py
+      - supplementary/SI-E06_cluster_parameter_robustness/scripts/graph_k_sensitivity.py
+      - supplementary/SI-E06_cluster_parameter_robustness/scripts/cluster_k_and_model_sensitivity.py
+      - supplementary/SI-E06_cluster_parameter_robustness/scripts/reorganize_summary.py
+      - supplementary/SI-E06_cluster_parameter_robustness/export_final_assets.py
+    results:
+      - supplementary/SI-E06_cluster_parameter_robustness/final_summary/
+    final_assets: [si-fig10, si-fig11, si-fig12]
+    status: active
+  - id: SI-E07
+    package: SI-E07_resampling_stability
+    si_section: S7
+    title: Stability under resampling
+    outputs: [Supplementary Fig. 13]
+    code:
+      - supplementary/SI-E07_resampling_stability/resampling_campaign/code/run_resampling_campaign.py
+      - supplementary/SI-E07_resampling_stability/resampling_campaign/code/analyze_resampling.py
+      - supplementary/SI-E07_resampling_stability/resampling_campaign/code/engine/
+    results:
+      - supplementary/SI-E07_resampling_stability/resampling_campaign/data/
+      - supplementary/SI-E07_resampling_stability/resampling_campaign/logs/
+    final_assets: [si-fig13]
+    status: active
+  - id: SI-E08
+    package: SI-E08_permutation_null
+    si_section: S8
+    title: Permutation null of the method-linked share
+    outputs: [Supplementary Fig. 14]
+    code:
+      - analysis/vardecomp_mech.py
+    results:
+      - results/vardecomp_mech_perm.csv
+      - results/vardecomp_mech_perm_dist.csv
+    final_assets: [si-fig14]
+    status: active
+  - id: SI-E09
+    package: SI-E09_variance_decomposition
+    si_section: S9
+    title: Variance decomposition of rank-transformed accuracy
+    outputs: [Supplementary Fig. 15]
+    code:
+      - analysis/vardecomp.py
+      - analysis/vardecomp_rigor.py
+      - analysis/vardecomp_mech.py
+    results:
+      - results/vardecomp_2way.csv
+      - results/vardecomp_4way.csv
+      - results/vardecomp_mech_pairs_full.csv
+    final_assets: [si-fig15]
+    status: active
+  - id: SI-E10
+    package: SI-E10_hyperparameter_guidance
+    si_section: S10
+    title: Guiding hyperparameter settings
+    outputs: [Supplementary Fig. 16]
+    code:
+      - supplementary/SI-E10_hyperparameter_guidance/code/
+    results:
+      - supplementary/SI-E10_hyperparameter_guidance/results/param_tuning_cross_k.csv
+      - supplementary/SI-E10_hyperparameter_guidance/results/cmim_bins/
+      - supplementary/SI-E10_hyperparameter_guidance/results/mrmr_alpha/
+    final_assets: [si-fig16]
+    status: active
+  - id: SI-E11
+    package: SI-E11_wrapper_embedded
+    si_section: S11
+    title: Wrapper and embedded criteria evaluation
+    outputs: [Supplementary Fig. 17; Supplementary Table 3]
+    code:
+      - supplementary/SI-E11_wrapper_embedded/wrapper_embedded_analysis/wrapper_criteria.py
+      - supplementary/SI-E11_wrapper_embedded/wrapper_embedded_analysis/embedded_criteria.py
+      - supplementary/SI-E11_wrapper_embedded/wrapper_embedded_analysis/assemble_cac.py
+      - supplementary/SI-E11_wrapper_embedded/wrapper_embedded_analysis/matrix_figure.py
+    results:
+      - supplementary/SI-E11_wrapper_embedded/wrapper_embedded_analysis/out/
+    final_assets: [si-fig17, Supplementary-Table 3]
+    status: active
+  - id: SI-E12
+    package: SI-E12_null_band_calibration
+    si_section: S12
+    title: Calibration of the null band
+    outputs: [Supplementary Fig. 18; Supplementary Table 4]
+    code:
+      - supplementary/SI-E12_null_band_calibration/null_band_analysis/assemble_assets.py
+      - supplementary/SI-E12_null_band_calibration/null_band_analysis/null_band_lib.py
+    results:
+      - supplementary/SI-E12_null_band_calibration/null_band_analysis/out/
+    final_assets: [si-fig18, Supplementary-Table 4]
+    status: active

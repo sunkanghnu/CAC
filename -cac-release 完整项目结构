@@ -1,0 +1,36 @@
+warning: in the working copy of 'LICENSE', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/__init__.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/cache.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/codehash.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/entropy_dual.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/fast_ig.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/logging_utils.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/method_versions.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/metric_sensitivity.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/metrics_ng20.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/rekey_versions.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/relieff_vec.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/skrebate_compat.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/spectral_gram.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/statkeys.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fseval/stats.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gen_synthetic.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'install.ps1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'install.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'manage.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pyproject.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'requirements-optional.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'requirements.txt', LF will be replaced by CRLF the next time Git touches it
+ README.md               |   8 [32m+[m[31m--[m
+ analysis/tobedeleted    |   1 [31m-[m
+ cache/tobedeletec       |   1 [31m-[m
+ configs/deleted         |   1 [31m-[m
+ data/deleted            |   1 [31m-[m
+ fseval/deleted          |   1 [31m-[m
+ results/deledted        |   1 [31m-[m
+ test/delted             |   1 [31m-[m
+ test/test_end_to_end.py |  79 [31m---------------------[m
+ test/test_static.py     | 184 [31m------------------------------------------------[m
+ 10 files changed, 4 insertions(+), 274 deletions(-)

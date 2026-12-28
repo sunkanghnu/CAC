@@ -1,7 +1,7 @@
-# CAC
-Code for the manuscript Evaluating Feature-Selection Criteria by Their Concordance with Task Performance. 
+# Feature-selection evaluation: CAC, task accuracy and RBP
 
-Thirty supervised and unsupervised selectors are run over 24 datasets
+Code for the manuscript on criterion-validity evaluation of feature-selection
+methods. Thirty supervised and unsupervised selectors are run over 24 datasets
 (classification, regression, clustering) at nine subset sizes; each run yields
 the criterion–accuracy correlation (CAC), downstream task accuracy (TA), the
 random-baseline percentile (RBP) and inter-model agreement (Kendall W).

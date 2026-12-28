@@ -1,0 +1,29 @@
+item,width_class,suggested_width_class,status,rationale
+main-fig1,full,full,keep_full,Six-stage horizontal schematic needs the full text block
+main-fig2,full,full,keep_full,3x2 lollipop with 30 METHOD_ORDER labels per row
+main-fig3,full,full,keep_full,Three split violins above one full-width null-band forest; e ladder removed
+main-fig4,full,full,keep_full,3x2 FSR 10-90 percent trends; the only FULLFSR figure
+main-fig5,full,full,keep_full,1x3 alluvial ribbons with eight factors shown on both sides
+main-fig6,full,full,keep_full,"Threshold calibration overview; three task panels plus summary annotations, full width"
+ed-fig1,full,full,keep_full,One continuous 24x30 square-cell matrix with printed values and task regions; 180x158 mm
+ed-fig2,full,full,keep_full,Same 24x30 grid as ed-fig1 so the two matrices can be compared cell by cell; fixed 0.40-0.90 TA scale on the teal arm of the CAC card
+ed-fig3,full,full,keep_full,"Six split-violin panels (cell-level CAC and TA across three tasks); full width keeps distributions and group labels legible at 180 x 180 mm"
+ed-fig4,full,full,keep_full,"Two panels side by side: pooled rho heatmap and pooled FSR trend; full width keeps 30 criterion labels and 18 dataset rows legible at 180 x 96 mm"
+si-fig1,full,full,keep_full,Two rows of three panels (silhouette and Calinski-Harabasz x three datasets); 180 mm
+si-fig2,full,full,keep_full,"Overlapping ridgelines of unit-level (method, k) FR split by CAC validity, two panels; group statistics delivered separately as CSV"
+si-fig3,half,half,applied,Single phase plane; half-width 86x86 mm keeps the diagonal near 45 degrees so its label can be parallel; 180 mm stretched the plane and broke the angle
+si-fig4,full,full,keep_full,"4x6 small multiples, 30 criteria per panel; one-column would drop the thin lines and the rho annotation"
+si-fig5,full,full,keep_full,2x2 small multiples plus pooled scatter
+si-fig6,half,half,ok,Single 86x58 mm panel: mean CAC against q with +-1 SE band across datasets; colour = supervision family, line style = task
+si-fig7,full,full,keep_full,"Scatter plus an 11-row interval panel; half width crowds the dataset labels"
+si-fig8,full,full,keep_full,Two panels with 16 criteria and 6 dataset rows; 180 mm
+si-fig9,full,full,keep_full,"Scatter plus two stacked density panels; canvas cropped to the drawn content (180x74 mm)"
+si-fig10,full,full,keep_full,"Scaling sensitivity: two panels (z-score/raw/min-max) across clustering models; 180 mm"
+si-fig11,half,half,applied,"Graph/spectral neighbourhood k sensitivity: single half-width panel; 86 mm"
+si-fig12,full,full,keep_full,"Cluster-count K and model-perturbation sensitivity: two panels; 180 mm"
+si-fig13,full,full,keep_full,"Two panels sharing one 30-method axis; method labels plus paired intervals need the full 180 mm"
+si-fig14,full,full,keep_full,"Two side-by-side panels (a CAC, b TA); each needs ~3 decades of log axis for three task ridges, which does not fit an 86 mm column"
+si-fig15,half,half,applied,Single axis with six bars. At 180 mm it was stretched to W/H=2.14; one-column 86 mm restores a compact readable proportion
+si-fig16,full,full,keep_full,2x2 dual-axis CAC/TA across parameter tiers (2 criteria x 2 datasets); 180x112 mm
+si-fig17,full,full,keep_full,Three 5x5 matrices side by side with a shared colour bar; 180x64 mm
+si-fig18,full,full,keep_full,Two panels (seven pool sizes and tie-fraction bins); 180x84 mm

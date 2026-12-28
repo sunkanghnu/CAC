@@ -1,0 +1,59 @@
+project_root: .
+protocol:
+  alpha: 0.5
+  folds: 5
+  fold_seed: 42
+  subset_seed: 42
+  n_jobs: 18
+  band: 0.139
+  k_window: 5
+datasets:
+- name: spambase
+  task: classification
+- name: student_success
+  task: classification
+- name: ovarian
+  task: classification
+- name: traffic
+  task: regression
+- name: communities_crime
+  task: regression
+smoke:
+  classification:
+    name: ovarian
+    k: 10
+  regression:
+    name: traffic
+    k: 4
+embedded:
+  c_grid:
+  - 0.5
+  - 0.2
+  - 0.1
+  - 0.05
+  - 0.02
+  - 0.01
+  nonzero_rate_min: 0.8
+  active_frac_max: 0.5
+  calibration:
+    classification:
+      name: spambase
+      k: 6
+    regression:
+      name: traffic
+      k: 4
+  c_star:
+    classification: 0.5
+    regression: 0.2
+  c_levels:
+    classification:
+    - 0.5
+    - 0.05
+    regression:
+    - 0.2
+    - 0.02
+  logit_c: 0.5
+paths:
+  crit: out/crit
+  cac: out/cac
+  qc: out/qc

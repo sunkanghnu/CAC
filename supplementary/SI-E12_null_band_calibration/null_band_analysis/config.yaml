@@ -1,0 +1,16 @@
+# Null-band audit: tie structure and permutation null band for the CAC zero band.
+# Read-only layer over cache/ and results/; nothing here writes back.
+
+# permutation seed, deliberately independent of the experiment seed (42)
+seed_base: 20261211
+
+q: 200                 # number of subsets per cell (vectors have length q)
+alpha: 0.05            # two-sided level for the empirical band
+n_perm: 1000           # permutations per cell
+
+# 1.96 / sqrt(q - 1): the analytic band the manuscript currently uses
+analytic_band: 0.13895
+
+fdr_alpha: [0.05, 0.01]
+clustering_objectives: [acc, ari, nmi]
+jobs: 18

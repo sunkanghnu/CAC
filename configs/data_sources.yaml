@@ -1,0 +1,202 @@
+# Data sources for the 24 datasets of the manuscript.
+#
+# Fields per dataset:
+#   expected  : file or directory the loader reads, relative to the repo root
+#   provider  : canonical source (UCI / ELVIRA / sklearn / CRAN / generated)
+#   page      : canonical public dataset page (for citation and manual download)
+#   url       : direct download URL used by `prepare.py`; empty = no plain file URL
+#   handler   : optional post-processing routine in data/prepare.py
+#   verify_ssl: set to false only for hosts with an incomplete certificate chain
+#   note      : provenance or manual-fallback details
+#
+# `python data/prepare.py --dataset NAME` (or `--all`) downloads entries with a
+# `url` or `handler`, unpacks and post-processes them into the path declared in
+# `configs/datasets.yaml`, and regenerates the two simulated datasets. Raw data
+# are never redistributed in this repository.
+
+datasets:
+  heart_disease:
+    expected: data/Heart Disease/processed.cleveland.data
+    provider: UCI ML Repository, Heart Disease (id 45)
+    page: https://archive.ics.uci.edu/dataset/45/heart+disease
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.cleveland.data
+    note: Direct file from the UCI repository.
+
+  sonar:
+    expected: data/sonar/sonar.csv
+    provider: UCI ML Repository, Sonar (id 151)
+    page: https://archive.ics.uci.edu/dataset/151/connectionist+bench+sonar+mines+vs+rocks
+    url: https://archive.ics.uci.edu/static/public/151/connectionist+bench+sonar+mines+vs+rocks.zip
+    handler: sonar_zip
+    note: Extracts sonar.all-data and writes it as data/sonar/sonar.csv.
+
+  spambase:
+    expected: data/spambase/spambase.data
+    provider: UCI ML Repository, Spambase (id 94)
+    page: https://archive.ics.uci.edu/dataset/94/spambase
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/spambase/spambase.data
+    note: Direct file from the UCI repository.
+
+  student_success:
+    expected: data/student success/data.csv
+    provider: UCI ML Repository, Predict students' dropout and academic success (id 697)
+    page: https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success
+    url: https://archive.ics.uci.edu/static/public/697/predict+students+dropout+and+academic+success.zip
+    handler: zip_member
+    member: data.csv
+    note: Extracts the semicolon-separated UCI table as data/student success/data.csv.
+
+  creditcard:
+    expected: data/creditcard/creditcard.csv
+    provider: UCI ML Repository, Default of Credit Card Clients (id 350)
+    page: https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients
+    url: https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip
+    handler: uci350_creditcard
+    note: Converts the UCI .xls workbook to CSV and drops the row-ID column.
+
+  automobile:
+    expected: data/automobile/imports-85.data
+    provider: UCI ML Repository, Automobile (id 10)
+    page: https://archive.ics.uci.edu/dataset/10/automobile
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/autos/imports-85.data
+    note: Direct file from the UCI repository.
+
+  communities_crime:
+    expected: data/communities and crime/communities.data
+    provider: UCI ML Repository, Communities and Crime (id 183)
+    page: https://archive.ics.uci.edu/dataset/183/communities+and+crime
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/communities/communities.data
+    note: Headerless UCI file; the loader handles its delimiter and missing values.
+
+  wine_quality:
+    expected: data/wine quality/winequality-white.txt
+    provider: UCI ML Repository, Wine Quality (id 186)
+    page: https://archive.ics.uci.edu/dataset/186/wine+quality
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/wine-quality/winequality-white.csv
+    note: Downloaded as semicolon-separated CSV and saved with the loader's .txt name.
+
+  water_quality:
+    expected: data/water quality/water_dataset.mat
+    provider: UCI ML Repository, Water Quality Prediction (id 733)
+    page: https://archive.ics.uci.edu/dataset/733/water+quality+prediction
+    url: https://archive.ics.uci.edu/static/public/733/water+quality+prediction-1.zip
+    handler: zip_member
+    member: water_dataset.mat
+    note: Extracts water_dataset.mat from the UCI archive.
+
+  traffic:
+    expected: data/traffic/traffic_dataset.mat
+    provider: UCI ML Repository, Traffic Flow Forecasting (id 608)
+    page: https://archive.ics.uci.edu/dataset/608/traffic+flow+forecasting
+    url: https://archive.ics.uci.edu/static/public/608/traffic+flow+forecasting.zip
+    handler: zip_member
+    member: traffic_dataset.mat
+    note: Extracts traffic_dataset.mat from the UCI archive.
+
+  bankruptcy:
+    expected: data/bankruptcy/bankruptcy.csv
+    provider: UCI ML Repository, Taiwanese Bankruptcy Prediction (id 572)
+    page: https://archive.ics.uci.edu/dataset/572/taiwanese+bankruptcy+prediction
+    url: https://archive.ics.uci.edu/static/public/572/taiwanese+bankruptcy+prediction.zip
+    handler: uci572_bankruptcy
+    note: Removes the two flag columns used to obtain the 93-feature table version.
+
+  obesity:
+    expected: data/obesity/ObesityDataSet_raw_and_data_sinthetic.csv
+    provider: UCI ML Repository, Estimation of Obesity Levels (id 544)
+    page: https://archive.ics.uci.edu/dataset/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition
+    url: https://archive.ics.uci.edu/static/public/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition.zip
+    handler: uci544_obesity
+    note: Encodes categorical fields and maps the seven BMI labels to four classes.
+
+  parkinsons:
+    expected: data/parkinsons/parkinsons.data
+    provider: UCI ML Repository, Parkinsons (id 174)
+    page: https://archive.ics.uci.edu/dataset/174/parkinsons
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/parkinsons/parkinsons.data
+    handler: parkinsons_status_last
+    note: Direct file from the UCI repository; status is moved to the final column as used in the manuscript.
+
+  ionosphere:
+    expected: data/ionosphere/ionosphere.data
+    provider: UCI ML Repository, Ionosphere (id 52)
+    page: https://archive.ics.uci.edu/dataset/52/ionosphere
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/ionosphere/ionosphere.data
+    note: Direct file from the UCI repository.
+
+  yeast:
+    expected: data/yeast/yeast.arff
+    provider: Mulan multi-label benchmark (MEKA mirror)
+    page: https://mulan.sourceforge.net/datasets-mlc.html
+    url: https://raw.githubusercontent.com/Waikato/meka/master/src/main/data/Yeast.arff.bz2
+    handler: meka_yeast
+    note: SourceForge blocks scripted downloads; uses the MEKA mirror and restores Mulan row/column order.
+
+  tox_171:
+    expected: data/TOX_171/TOX_171.mat
+    provider: Feature Selection @ ASU / scikit-feature benchmark
+    page: https://jundongl.github.io/scikit-feature/datasets.html
+    url: https://jundongl.github.io/scikit-feature/files/datasets/TOX_171.mat
+    note: Direct MATLAB file from the scikit-feature benchmark collection.
+
+  gisette:
+    expected: data/gisette
+    provider: UCI ML Repository, Gisette (id 170)
+    page: https://archive.ics.uci.edu/dataset/170/gisette
+    url: https://archive.ics.uci.edu/static/public/170/gisette.zip
+    handler: uci170_gisette
+    note: Extracts GISETTE/ data files and gisette_valid.labels from the UCI archive.
+
+  ovarian:
+    expected: data/ovarian
+    provider: ELVIRA DBCRepository, Ovarian Cancer (NCI-PBSII)
+    page: https://leo.ugr.es/elvira/DBCRepository/OvarianCancer/OvarianCancer-NCI-PBSII.html
+    url: https://leo.ugr.es/elvira/DBCRepository/OvarianCancer/Ovarian-PBSII-061902.zip
+    handler: elvira_ovarian
+    note: Parses the ELVIRA .dbc text release into ovarian.npz (253 x 15154; 0=Cancer, 1=Normal).
+
+  prostate:
+    expected: data/prostate
+    provider: Singh et al. prostate microarray benchmark (Western University mirror)
+    page: https://leo.ugr.es/elvira/DBCRepository/ProstateCancer/ProstateCancer.html
+    url: https://fisher.stats.uwo.ca/faculty/aim/2017/sdm/data/singh.rda
+    handler: uwo_prostate
+    verify_ssl: false
+    note: Converts singh.rda (136 samples x 12600 genes) into prostate.npz; the host has an incomplete TLS chain.
+
+  newsgroups20_tfidf:
+    expected: data/newsgroups20
+    provider: scikit-learn fetch_20newsgroups_vectorized
+    page: http://qwone.com/~jason/20Newsgroups/
+    url: ""
+    handler: sklearn_20news
+    note: Downloaded by scikit-learn into data/newsgroups20/ (no single stable plain file URL).
+
+  coil20:
+    expected: data/coil20/COIL20.mat
+    provider: Columbia COIL-20 (MATLAB release mirrored by scikit-feature)
+    page: https://www.cs.columbia.edu/CAVE/software/softlib/coil-20.php
+    url: https://jundongl.github.io/scikit-feature/files/datasets/COIL20.mat
+    note: MATLAB release with X (1440 x 1024) and Y (20 classes).
+
+  riboflavin:
+    expected: data/riboflavin
+    provider: R package hdi, Riboflavin data (CRAN archive, hdi 0.1-7)
+    page: https://CRAN.R-project.org/package=hdi
+    url: https://cran.r-project.org/src/contrib/Archive/hdi/hdi_0.1-7.tar.gz
+    handler: cran_hdi
+    note: Extracts riboflavin.RData from the hdi source package.
+
+  syn_cls:
+    expected: data/syn_cls/data.npz
+    provider: generated by data/make_synthetic.py
+    url: ""
+    handler: synthetic
+    note: Regenerated deterministically by the shared code (seed 43).
+
+  syn_reg:
+    expected: data/syn_reg/data.npz
+    provider: generated by data/make_synthetic.py
+    url: ""
+    handler: synthetic
+    note: Regenerated deterministically by the shared code (seed 43).

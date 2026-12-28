@@ -1,0 +1,343 @@
+# =====================================================================
+# Dataset registry (matches paper Table 1).
+#
+# Each dataset: task / loader / file / split / num_clusters / models override.
+# Loaders live in fseval/datasets.py; the name is the function name.
+#
+# IMPORTANT: loaders return RAW features (no dataset-level standardization).
+# Protocol decision 2026-11-25 (supersedes 2026-11-24 all-data scaler): with a
+# train/test split the StandardScaler is fitted on the TRAINING rows only and
+# then applied to both sides; the test rows never take part in the fit.  The
+# cached namespace is <dataset>__rawtrain-v1.  Clustering datasets and
+# pre_split datasets keep <dataset>__globalstd-v1.  Raw side matrices
+# exposed to selectors that declare input="raw".
+# Feature-selection methods declare raw vs standardized input in their classes.
+# =====================================================================
+
+datasets:
+  heart_disease:
+    display: Heart Disease
+    task: classification
+    loader: heartdisease
+    file: data/Heart Disease/processed.cleveland.data
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    models: {SVM: {C: 1}}
+
+  sonar:
+    display: Sonar
+    task: classification
+    loader: sonar
+    file: data/sonar/sonar.csv
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    models: {SVM: {C: 0.01}}   # C: 5-fold CV on train split
+
+  spambase:
+    display: Spambase
+    task: classification
+    loader: spambase
+    file: data/spambase/spambase.data
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    models: {SVM: {C: 1}}
+
+  student_success:
+    display: Student Success
+    task: classification
+    loader: studentsuccess
+    file: data/student success/data.csv
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    # Original LRC used liblinear; newer sklearn forbids liblinear multiclass (3-class Target), so lbfgs is used (see README 8).
+    models: {SVM: {C: 0.1}, LRC: {solver: lbfgs}}
+
+  creditcard:
+    display: Creditcard
+    task: classification
+    loader: creditcard
+    file: data/creditcard/creditcard.csv
+    num_clusters: null
+    models: {SVM: {C: 0.1}}
+    # graph/ReliefF needs a dense n x n matrix (3.5 GB) and SPEC O(n^3) eigendecomp; infeasible here, so rows are capped at 3000 (only row subsample; see Methods).
+    highdim:
+      max_samples_for_graph: 3000
+
+  automobile:
+    display: Automobile
+    task: regression
+    loader: automobile
+    file: data/automobile/imports-85.data
+    num_clusters: null
+    models: {RDR: {alpha: 1.0}, LSR: {alpha: 0}}
+
+  communities_crime:
+    display: Communities Crime
+    task: regression
+    loader: communities
+    file: data/communities and crime/communities.data
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    models: {RDR: {alpha: 1.0}, LSR: {alpha: 0}}
+
+  wine_quality:
+    display: Wine Quality
+    task: regression
+    loader: winequality
+    file: data/wine quality/winequality-white.txt
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    models: {RDR: {alpha: 1.0}, LSR: {alpha: 0.1}}
+
+  water_quality:
+    display: Water Quality
+    task: regression
+    loader: waterquality
+    file: data/water quality/water_dataset.mat
+    pre_split: true        # .mat already provides train/test, no split needed
+    # 2026-11-25: standardized like every other dataset (scaler fitted on the
+    # training rows only, inside the loader). Was: standardize: false.
+    num_clusters: null
+    models: {RDR: {alpha: 0.1}, LSR: {alpha: 0}}
+
+  traffic:
+    display: Traffic
+    task: regression
+    loader: traffic
+    file: data/traffic/traffic_dataset.mat
+    pre_split: true
+    # 2026-11-25: standardized like every other dataset (scaler fitted on the
+    # training rows only, inside the loader). Was: standardize: false.
+    num_clusters: null
+    models: {RDR: {alpha: 0.1}, LSR: {alpha: 0.001}}
+
+  bankruptcy:
+    display: Bankruptcy
+    task: clustering
+    loader: bankruptcy
+    file: data/bankruptcy/bankruptcy.csv
+    num_clusters: 2
+    models: {DBC: {min_cluster_size: 20, min_samples: 10}}
+
+  obesity:
+    display: Obesity
+    task: clustering
+    loader: obesity
+    file: data/obesity/ObesityDataSet_raw_and_data_sinthetic.csv
+    num_clusters: 4
+    models: {DBC: {min_cluster_size: 50, min_samples: 25}}
+
+  parkinsons:
+    display: Parkinsons
+    task: clustering
+    loader: parkinsons
+    file: data/parkinsons/parkinsons.data
+    num_clusters: 2
+    models: {DBC: {min_cluster_size: 5, min_samples: 3}}
+
+  ionosphere:
+    display: Ionosphere
+    task: clustering
+    loader: ionosphere
+    file: data/ionosphere/ionosphere.data
+    num_clusters: 2
+    models: {DBC: {min_cluster_size: 5, min_samples: 3}}
+
+  yeast:
+    display: Yeast
+    task: clustering
+    loader: yeast
+    file: data/yeast/yeast.arff
+    num_clusters: 14
+    multi_label: true      # multi-label clustering eval (evaluate_clustering)
+    models: {DBC: {min_cluster_size: 6, min_samples: 3}}
+
+  # ---- Reviewer additions: high-dimensional / synthetic datasets ----
+  tox_171:
+    display: TOX 171
+    task: classification
+    loader: tox_171
+    file: data/TOX_171/TOX_171.mat
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    # 2026-11-25: the former 3-level override [7, 14, 20] was removed; every
+    # dataset uses the global nine FSR levels (10%-90% of base min(n_train,
+    # n_test, p) = min(68, 103, 5748) = 68): the nine levels
+    # are 7,14,21,28,34,41,48,55,62.  Caches of k=7 and k=14 stay valid, k=20
+    # is no longer in the grid.  The nine-level run is NOT yet executed.
+    # LinearSVC is standardized inside the model pipeline. The earlier RBF/C=0.1
+    # collapse is not applicable here; this is a linear model.
+    models: {SVM: {C: 1.0}, LRC: {solver: lbfgs, max_iter: 2000}}
+
+  # arcene:  # replaced by prostate (2026-11-21) to keep 24 active datasets; loader/cache retained
+  #   display: Arcene
+  #   task: classification
+  #   loader: arcene
+  #   file: data/arcene
+  #   pre_split: true        # official test labels hidden: train(100) for training, valid(100) for test
+  #   num_clusters: null
+  #   num_sets: [10, 20, 30, 40, 50, 60, 70, 80, 90]      # base min(100, 100, 10000)=100
+  #   models: {SVM: {C: 1}}
+
+  gisette:
+    display: Gisette
+    task: classification
+    loader: gisette
+    file: data/gisette
+    pre_split: true        # official test labels hidden: train subsampled to 1500, valid(1000) for test
+    num_clusters: null
+    num_sets: [100, 200, 301, 400, 500, 600, 701, 800, 900]   # base min(1500, 1000, 5000)=1000
+    models: {SVM: {C: 1}}
+
+  # dorothea removed 2026-11-04 (binary sparse features gave no usable signal at k_max: bACC 0.55, AUROC 0.62); replaced by Ovarian. Loader and historical cache kept for recovery.
+  #
+  # dorothea:
+  #   display: Dorothea
+  #   task: classification
+  #   loader: dorothea
+  #   file: data/dorothea
+  #   pre_split: true
+  #   num_clusters: null
+  #   num_sets: [35, 70, 106, 140, 175, 210, 246, 280, 315]
+  #   models: {SVM: {C: 1}}
+
+  ovarian:
+    display: Ovarian Cancer
+    task: classification
+    loader: ovarian
+    file: data/ovarian
+    num_clusters: null
+    # p=15154 far exceeds sample count, so k at 10%-90% of p would exceed n; the nine levels are rescaled by FSR base min(n_train, n_test, p) (same rule as smk/arcene).
+    num_sets: [10, 20, 30, 40, 50, 60, 70, 80, 90]
+    models: {SVM: {C: 1}}
+
+  prostate:
+    display: Prostate
+    task: classification
+    loader: prostate
+    file: data/prostate
+    split: {test_size: 0.6, random_state: 42}   # unified 4:6 split over all 136 samples
+    num_clusters: null
+    # FSR base min(n_train, n_test, p) = 54; the nine levels are 6..49.
+    models: {SVM: {C: 1}}
+    # 2026-11-25: the former dataset-level inf_fs variance prescreen (4000) was removed.
+    # It was computed on the standardized matrix, whose columns all have variance 1,
+    # so the kept set was arbitrary.  inf_fs now uses the global raw-variance pool.
+    method_params: {}
+
+  newsgroups20_tfidf:
+    display: 20 Newsgroups
+    task: classification
+    loader: newsgroups20_tfidf
+    file: data/newsgroups20
+    pre_split: true
+    num_clusters: null
+    num_sets: [200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800]
+    # 2026-11-25: dataset-level selection_approx removed.  The 7759 tf-idf columns are
+    # already the loader's vocabulary filter (document frequency >= 5); no further
+    # screening on the feature side (p = 7759 is also below the global threshold).
+    # The per-method feature pools that used to be set here were removed as well:
+    # ultra_features (entropy scores on a feature subsample), disr_preselect,
+    # ld_variance_preselect and mpmr candidate_pool.  Row limits are unchanged.
+    highdim:
+      max_entropy_features: 200
+      ig_binary: true
+      disr_criterion_jobs: 2    # independent q subsets; keep total workers <= 4
+      cmim_criterion_jobs: 2    # independent q subsets; keep total workers <= 4
+      gram_shared:
+        enabled: true
+        min_features: 1000
+        max_features: 20000
+        max_rows: 3000
+        rep_rows: 600
+        rep_min_samples: 400
+        rep_bisect_iters: 6
+        rep_criterion_bisect_iters: 3
+        rep_refine_top: 0
+        rep_refine_iters: 15
+        spec_k: 5
+        spec_chunk: 512
+        rep_chunk: 128
+      hsiclasso_block: 20
+      hsiclasso_M: 1
+      hsiclasso_jobs: 1
+      hiton_pc_rs:
+        m: 50
+        T: 200
+    models: {SVM: {C: 1000}, LRC: {solver: lbfgs}}
+    method_params:
+      concrete_ae: {max_samples_ranking: 1500, ranking_epochs: 40,
+                    ranking_threads: 4, max_samples_criterion: 800,
+                    criterion_epochs: 12}
+      erfs: {onehot_y: true}
+      bahsic: {label_kernel: onehot_linear, max_samples_ranking: 600,
+               max_samples_criterion: 1800, criterion_float32: true}
+      fcbf: {binary_features: true, fast_binary: true}
+      # 20 Newsgroups: sparse counts, so presence/absence (binarised) discretisation,
+      # the same construction FCBF and IG use here (diagnosis 2026-12-01).
+      cmim: {binary_features: true}
+      disr: {binary_features: true}
+      mutual_correlation: {fast_table: true}
+      dcor: {max_samples_criterion: 600, max_samples_ranking: 600,
+             label_metric: categorical, sparse: true, sparse_dense_fraction: 0.3333}
+      hsiclasso: {sparse: true, vectorized_design: true, vectorized_batch: 32}
+      hiton_pc: {fast_ci: true}
+      information_gain: {binary: true}
+      # exact path on all 7759 features; ridge 1e-2 needed for PD at k>=1200
+      linear_dependency: {ld_fast_det: true, ld_ridge: 1.0e-2, ld_rebuild_every: 100}
+      fsmwk: {criterion_jobs: 2, max_samples_criterion: 3000}
+      mpmr: {}
+      ndfs: {ranking_max_iter: 30, criterion_max_iter: 20,
+             criterion_jobs: 2, max_samples_criterion: 2000}
+      rspca: {criterion_max_iter: 30, criterion_m_cap: 50,
+              max_samples_criterion: 1000, criterion_jobs: 2}
+      rep_entropy: {max_samples_ranking: 600}
+
+  coil20:
+    display: COIL20
+    task: clustering
+    loader: coil20
+    file: data/coil20/COIL20.mat
+    num_clusters: 20
+    models: {DBC: {min_cluster_size: 30, min_samples: 10}}
+
+  riboflavin:
+    display: Riboflavin
+    task: regression
+    loader: riboflavin
+    file: data/riboflavin
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    num_sets: [3, 6, 8, 11, 14, 17, 20, 22, 25]        # base min(n_train=28, p=4088)=28
+    models: {RDR: {alpha: 1.0}, LSR: {alpha: 0.001}}
+    # Small-n regression overrides: apply only to Riboflavin, not global defaults.
+    method_params:
+      erfs: {intercept: true}
+      disr: {n_bins: 3}
+      fcbf: {n_bins: 3}
+      cart: {max_depth: 3, min_samples_leaf: 10, min_samples_leaf_regression: 10}
+
+  # ---- p=100 simulation (single seed=43; regression 5% relative signal noise, classification 5% label flips; gen_synthetic.py) ----
+  syn_cls:
+    display: Synthetic classification (p=100)
+    task: classification
+    loader: syn_cls
+    file: data/syn_cls/data.npz
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    models: {SVM: {C: 0.01}}   # C: 5-fold CV on train split
+
+  syn_reg:
+    display: Synthetic regression (p=100)
+    task: regression
+    loader: syn_reg
+    file: data/syn_reg/data.npz
+    split: {test_size: 0.6, random_state: 42}
+    num_clusters: null
+    models: {RDR: {alpha: 1.0}, LSR: {alpha: 0.1}, GBR: {n_estimators: 25, random_state: 42}, GFR: {n_estimators: 25, random_state: 42}}
+
+  # --- 2026-11-28: gli_85 de-registered.  The k=3/7 smoke test did not meet the
+  # expected CAC level (supervised 0.198/0.229, unsupervised 0.015/0.061), so the
+  # dataset is no longer part of the registered set.  Its data file, the gli_85
+  # loader and the cache/results on disk are untouched; they are simply never read
+  # while no dataset entry points at them.

@@ -1,0 +1,75 @@
+# Global experiment settings. Relative paths are resolved from the repository root.
+
+paths:
+  data_dir: .           # Data root; dataset yaml "file" already includes data/
+  cache_dir: cache      # Intermediate caches
+  result_dir: results   # Result tables
+
+random:
+  seed: 42                # Global seed (subsets, models, sampling)
+  q: 200                  # Random subsets per FSR level
+  q_sensitivity: [25, 50, 75, 100, 125, 150, 175, 200]   # Sliced from the q=200 cache
+
+fsr:
+  # Nine levels (10%..90%). 100% is excluded: k=p is undefined for p>>n datasets.
+  num_steps: 9
+  start: 0.1
+  end: 0.9
+
+split:
+  test_size: 0.6          # Default train/test ratio; datasets.yaml may override
+  random_state: 42
+
+parallel:
+  jobs: 2                 # joblib workers
+  backend: loky
+
+highdim:
+  # Global high-dim guards.  Row/feature sampling is thresholded by p (and, for
+  # criterion-side work, by the selected-subset size), not by dataset name.
+  max_features_full_stats: 4000   # Above this p, skip p x p shared matrices
+  ultra_features: 50000           # Above this p, skip p x p densification (batch 2 will retire it)
+  entropy_jobs: 2                 # Workers for entropy score blocks
+  mcfs_lars_jobs: 4               # MCFS: LARS spectral-dim threads (divided by parallel.jobs)
+  lap_criterion_full_graph: false # Laplacian: one full-feature graph per dataset instead of per subset
+  lap_chunk: null                 # Laplacian: score columns per block (null = all at once)
+  sample_seed: 42                 # Seed for high-dimensional subsampling
+  # 2026-11-25: the ONE row cap for every method that builds a sample x n matrix
+  # (Laplacian Score, MCFS, SPECtrum, NDFS, Rep Entropy, BAHSIC, dCor, HSIC-Lasso).
+  # Only those methods read it, on the selection side and in their own criterion;
+  # n <= max_rows_nn keeps every row.  Methods without an n x n matrix (RSPCA:
+  # k x k, FS-MWK++: k-means, ReliefF / RReliefF: kNN) do not read it.
+  max_rows_nn: 5000
+
+  # Shared n x n Gram path for Rep Entropy / SPECtrum.  Exact for SPECtrum; for RE
+  # it only replaces the p x p loop.  Rows come from the single cap max_rows_nn.
+  gram_shared:
+    enabled: true
+    min_features: 1000            # p >= 1000: use shared Gram instead of p x p loops
+    max_features: 20000           # above this, RE falls back to its own exact path
+    rep_min_samples: 400          # below this, RE uses the exact dual path
+    rep_bisect_iters: 6
+    spec_k: 5
+    spec_chunk: 512
+    rep_chunk: 128
+
+# Selection-side candidate screening, now thresholded rather than dataset-name
+# gated.  Only methods that would otherwise be infeasible at p >> 4000 use it;
+# the target pool must stay >= the largest k level.
+selection_approx:
+  # 2026-11-25 rule: on p > 8000 data every method picks features from one shared
+  # candidate pool (selection side only; the criterion side never screens).  The pool
+  # is the top target_features by raw variance of the TRAINING matrix (unsupervised,
+  # so unsupervised selectors receive no label information).  min_features is 8001
+  # because the code screens when p >= min_features.
+  # `statistic` and `version` are part of the plan and therefore of the cache key.
+  enabled: true
+  min_features: 8001               # p > 8000
+  target_features: 5000
+  statistic: raw_variance
+  methods: all
+  version: 2
+
+logging:
+  level: INFO
+  log_file: null          # Non-empty: also log to this file (relative to result_dir)

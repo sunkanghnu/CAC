@@ -1,0 +1,36 @@
+# =====================================================================
+# Task model registry.
+# Names use paper abbreviations: classification SVM/RFC/LRC/KNN/DST,
+# regression LNR/RDR/LSR/GBR/GFR, clustering KMS/AGC/SPC/DBC/BIR.
+# The models field in datasets yaml overrides params per model (merge).
+# Clustering models get num_clusters injected from datasets yaml.
+# =====================================================================
+
+classification:
+  # SVM is LinearSVC (liblinear-style primal solver), not SVC(kernel='linear'):
+  # it is the fast linear classifier and supports multiclass via OvR.
+  # preprocess: standardize -> StandardScaler is fitted on each training subset
+  # and applied to the test subset inside the model pipeline (no global leakage).
+  SVM:
+    module: sklearn.svm
+    class: LinearSVC
+    preprocess: standardize
+    params: {C: 1.0, max_iter: 5000, dual: auto, random_state: 42}
+  RFC: {module: sklearn.ensemble, class: RandomForestClassifier, params: {n_estimators: 100, random_state: 42}}
+  LRC: {module: sklearn.linear_model, class: LogisticRegression, params: {solver: liblinear, max_iter: 1000}}
+  KNN: {module: sklearn.neighbors, class: KNeighborsClassifier, params: {n_neighbors: 5}}
+  DST: {module: sklearn.tree, class: DecisionTreeClassifier, params: {criterion: gini, max_depth: 3, random_state: 42}}
+
+regression:
+  LNR: {module: sklearn.linear_model, class: LinearRegression, params: {}}
+  RDR: {module: sklearn.linear_model, class: Ridge, params: {alpha: 1.0, random_state: 42}}
+  LSR: {module: sklearn.linear_model, class: Lasso, params: {alpha: 0, random_state: 42}}
+  GBR: {module: sklearn.ensemble, class: GradientBoostingRegressor, params: {n_estimators: 100, random_state: 42}}
+  GFR: {module: sklearn.ensemble, class: RandomForestRegressor, params: {n_estimators: 100, random_state: 42}}
+
+clustering:
+  KMS: {module: sklearn.cluster, class: KMeans, params: {n_init: 10, random_state: 42}}
+  AGC: {module: sklearn.cluster, class: AgglomerativeClustering, params: {linkage: ward}}
+  SPC: {module: sklearn.cluster, class: SpectralClustering, params: {affinity: nearest_neighbors, n_neighbors: 10, assign_labels: kmeans, random_state: 42}}
+  DBC: {module: hdbscan, class: HDBSCAN, params: {min_cluster_size: 6, min_samples: 3}}
+  BIR: {module: sklearn.cluster, class: Birch, params: {}}
