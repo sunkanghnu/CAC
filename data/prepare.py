@@ -1,10 +1,10 @@
 """Dataset preparation for the feature-selection experiments.
 
-No raw datasets are redistributed in this repository.  This script fetches
-each public dataset from the URL declared in ``configs/data_sources.yaml``,
-unpacks and converts it into the file/directory layout expected by
-``fseval/datasets.py``, and regenerates the two simulated datasets.  Existing
-files are skipped unless ``--force`` is given.
+Loader-ready datasets are bundled under ``data/`` in this repository.  This
+script can refresh or repair them: it fetches each public dataset from the URL
+declared in ``configs/data_sources.yaml``, unpacks and converts it into the
+file/directory layout expected by ``fseval/datasets.py``, and regenerates the
+two simulated datasets.  Existing files are skipped unless ``--force`` is given.
 
 Usage (from the repository root):
     python data/prepare.py --status                 # what is present / missing

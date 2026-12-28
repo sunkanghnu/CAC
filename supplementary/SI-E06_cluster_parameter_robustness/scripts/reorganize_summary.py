@@ -22,6 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+from matplotlib.legend_handler import HandlerBase
 
 PACKAGE = Path(__file__).resolve().parents[1]
 SUMMARY = PACKAGE / "final_summary"
@@ -126,9 +127,9 @@ def fig1():
         Line2D([], [], marker="^", ls="", color=SLATE, ms=6, label="min-max"),
         Patch(facecolor=BAND, edgecolor="none", label="Null band |CAC| < 0.139"),
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.02),
+    fig.legend(handles=handles, loc="lower center", ncol=4, bbox_to_anchor=(0.5, 0.012),
                columnspacing=1.6, handletextpad=0.5)
-    fig.subplots_adjust(left=0.07, right=0.985, top=0.92, bottom=0.30, wspace=0.22)
+    fig.subplots_adjust(left=0.07, right=0.985, top=0.92, bottom=0.21, wspace=0.22)
     save(fig, "fig1_scaling_sensitivity")
 
 
@@ -170,23 +171,43 @@ def fig2():
     save(fig, "fig2_graph_k_sensitivity")
 
 
-def delta_label(row, offset):
-    for col, lab in (("dK_-2_mean_paired_delta", r"$K_{\mathrm{true}}-2$"),
-                     ("dK_-1_mean_paired_delta", r"$K_{\mathrm{true}}-1$"),
-                     ("dK_+1_mean_paired_delta", r"$K_{\mathrm{true}}+1$"),
-                     ("dK_+2_mean_paired_delta", r"$K_{\mathrm{true}}+2$")):
-        if abs(float(row[col]) - offset) < 1e-6:
-            return lab
-    return ""
+def delta_label(offset):
+    off = int(round(float(offset)))
+    return r"$K_{\mathrm{true}} + %d$" % off if off >= 0 else r"$K_{\mathrm{true}} - %d$" % abs(off)
+
+
+class _CappedRangeHandle:
+    def __init__(self, label):
+        self.label = label
+
+    def get_label(self):
+        return self.label
+
+
+class _CappedRangeHandler(HandlerBase):
+    """Legend symbol for a capped error-bar range: vertical bar with end caps."""
+    def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height,
+                       fontsize, trans):
+        xc = xdescent + width * 0.50
+        y0, y1 = ydescent + height * 0.08, ydescent + height * 0.92
+        cap = width * 0.28
+        return [
+            Line2D([xc, xc], [y0, y1], color=TAN, lw=1.6, transform=trans),
+            Line2D([xc - cap, xc + cap], [y0, y0], color=TAN, lw=1.6, transform=trans),
+            Line2D([xc - cap, xc + cap], [y1, y1], color=TAN, lw=1.6, transform=trans),
+        ]
 
 
 def fig3():
     band = read("exp3_k_sensitivity_method_band.csv")
     models = read("exp3_model_tuning_acc_summary.csv")
 
+    # Align the left edge of both plotting axes; the wrapped panel-b tick
+    # labels fit in the shared left gutter.
+    LEFT, RIGHT = 0.130, 0.985
     fig = plt.figure(figsize=(10.6, 10.4), facecolor="white")
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.05, 1.0], hspace=0.72)
-    ax = fig.add_subplot(gs[0])
+    ax = fig.add_axes([LEFT, 0.620, RIGHT - LEFT, 0.325])
+    ax2 = fig.add_axes([LEFT, 0.145, RIGHT - LEFT, 0.295])
 
     x = np.arange(len(band))
     ax.axhspan(-NULL, NULL, color=BAND, lw=0, zorder=0)
@@ -200,34 +221,44 @@ def fig3():
     ax.plot(x, y, "o", color=TEAL, ms=4.6, zorder=3)
 
     for i, (_, row) in enumerate(band.iterrows()):
-        for off, yy, va in ((row["max_offset_delta"], hi[i] + 0.008, "bottom"),
-                            (row["min_offset_delta"], lo[i] - 0.008, "top")):
-            lab = delta_label(row, float(off))
-            if lab:
-                ax.text(i, yy, lab, ha="center", va=va, fontsize=7.8, color=BROWN)
+        ax.text(i, hi[i] + 0.006, delta_label(row["max_offset_delta"]),
+                ha="center", va="bottom", fontsize=7.7, color=BROWN)
+        ax.text(i, lo[i] - 0.006, delta_label(row["min_offset_delta"]),
+                ha="center", va="top", fontsize=7.7, color=BROWN)
 
     ax.set_xticks(x)
     ax.set_xticklabels(band["method"], rotation=55, ha="right", rotation_mode="anchor")
-    ax.set_xlim(-0.7, len(band) - 0.3)
-    ax.set_ylim(-0.23, 0.23)
+    ax.set_xlim(-0.65, len(band) - 0.35)
+    ax.set_ylim(-0.255, 0.245)
     ax.set_yticks(np.arange(-0.2, 0.21, 0.1))
     ax.set_ylabel("Mean CAC")
-    ax.set_title("Number of clusters K sensitivity", pad=10)
+    ax.set_title("Number of clusters K sensitivity", pad=8)
     panel_letter(ax, "a")
     ax.grid(axis="y", zorder=0)
     ax.set_axisbelow(True)
     handles = [
         Line2D([], [], marker="o", ls="", color=TEAL, ms=6, label="K$_{true}$ mean (5 datasets)"),
-        Line2D([], [], marker="|", ls="", color=TAN, ms=12, mew=2,
-               label="Paired ΔCAC range (K$_{true}$ ± 1, ± 2)"),
+        _CappedRangeHandle("Paired ΔCAC range (K$_{true}$ ± 1, ± 2)"),
         Patch(facecolor=BAND, edgecolor="none", label="Null band |CAC| < 0.139"),
     ]
-    ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.43), ncol=3,
-              columnspacing=1.4, handletextpad=0.5)
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.335),
+              ncol=3, columnspacing=1.5, handletextpad=0.5,
+              handlelength=1.7, handleheight=1.5,
+              handler_map={_CappedRangeHandle: _CappedRangeHandler()})
 
-    ax2 = fig.add_subplot(gs[1])
     mname = {"KMS": "K-means", "AGC": "Agglomerative", "SPC": "Spectral",
              "DBC": "HDBSCAN", "BIR": "Birch"}
+    label_map = {
+        ("KMS", "n_init = 50"): "K-means ·\nn_init = 50",
+        ("KMS", "silhouette-selected K"): "K-means ·\nsilhouette-selected K",
+        ("AGC", "linkage = average"): "Agglomerative ·\nlinkage = average",
+        ("SPC", "n_neighbors = 20"): "Spectral ·\nn_neighbors = 20",
+        ("DBC", "min_cluster_size & min_samples × 2"):
+            "HDBSCAN ·\nmin_cluster_size &\nmin_samples × 2",
+        ("BIR", "threshold = 0.2"): "Birch ·\nthreshold = 0.2",
+        ("BIR", "threshold = 0.8"): "Birch ·\nthreshold = 0.8",
+    }
+
     rows = list(models.iterrows())[::-1]
     yy = np.arange(len(rows))
     ax2.axvspan(-NULL, NULL, color=BAND, lw=0, zorder=0)
@@ -243,13 +274,17 @@ def fig3():
         ax2.plot(t, j, "o", color=TEAL, mec="white", mew=0.7, ms=6.2, zorder=4)
         ax2.text(max(b, t) + 0.007, j, f"{row['delta_cac_acc']:+.4f}", va="center",
                  ha="left", fontsize=8.5, color="#111111")
-        labels.append(f"{mname.get(row['model'], row['model'])} · {row['perturbation']}")
+        key = (row["model"], row["perturbation"])
+        labels.append(label_map.get(key, f"{mname.get(row['model'], row['model'])} ·\n{row['perturbation']}"))
     ax2.set_yticks(yy)
-    ax2.set_yticklabels(labels)
+    ax2.set_yticklabels(labels, fontsize=9.0, linespacing=1.02)
+    ax2.tick_params(axis="y", length=0, pad=5)
+    ax.tick_params(axis="y", pad=5)
     ax2.set_ylim(-0.65, len(rows) - 0.35)
     ax2.set_xlim(-0.2, 0.2)
+    ax2.set_xticks([-0.2, -0.1, 0.0, 0.1, 0.2])
     ax2.set_xlabel("Mean CAC (baseline → tuned)")
-    ax2.set_title("Clustering model perturbations", pad=10)
+    ax2.set_title("Clustering model perturbations", pad=8)
     panel_letter(ax2, "b")
     ax2.grid(axis="x", zorder=0)
     ax2.set_axisbelow(True)
@@ -259,9 +294,8 @@ def fig3():
         Line2D([], [], marker="o", ls="", color=TEAL, ms=6, label="Tuned"),
         Patch(facecolor=BAND, edgecolor="none", label="Null band |CAC| < 0.139"),
     ]
-    ax2.legend(handles=handles2, loc="lower center", bbox_to_anchor=(0.5, -0.30), ncol=3,
-               columnspacing=1.4, handletextpad=0.5)
-    fig.subplots_adjust(left=0.09, right=0.985, top=0.94, bottom=0.10)
+    ax2.legend(handles=handles2, loc="upper center", bbox_to_anchor=(0.5, -0.145),
+               ncol=3, columnspacing=1.5, handletextpad=0.5)
     save(fig, "fig3_k_and_model_sensitivity")
 
 

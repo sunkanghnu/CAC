@@ -1236,13 +1236,25 @@ def prep_si_fig13():
     every scanned setting, CAC / TA / RBP averaged over the three lowest k).
     """
     raw = read(path(S.SI_E10, "results", "param_tuning_cross_k.csv"))
+    raw = raw[raw["dataset"] != "spambase"].copy()
+    # Spambase rows refreshed after the 2026-12-28 loader fix (k = 6, 12, 18).
+    grid = read(path(S.SI_E10, "results", "cmim_bins", "cmim_bins_grid_spambase.csv"))
+    grid = grid[grid["k"].isin([6, 12, 18])]
+    cg = grid.groupby("n_bins", as_index=False)[["CAC", "TA"]].mean()
+    cg.insert(0, "method", "CMIM"); cg.insert(1, "dataset", "spambase"); cg["RBP"] = np.nan
+    cg = cg.rename(columns={"n_bins": "param"})[raw.columns]
+    mr = read(path(S.SI_E10, "code", "mrmr_param_spambase", "mrmr_alpha_cells.csv"))
+    mr = mr[(mr["family"] == "MI") & (mr["k"].isin([6, 12, 18]))]
+    mg = mr.groupby("param", as_index=False)[["CAC", "TA", "RBP"]].mean()
+    mg.insert(0, "method", "mRMR"); mg.insert(1, "dataset", "spambase")
+    mg = mg[raw.columns]
+    raw = pd.concat([raw, cg, mg], ignore_index=True)
     frames = []
     for ds, method, ch in PARAM_PANELS:
         g = raw[(raw["dataset"] == ds) & (raw["method"] == method)].copy()
         allowed = ALPHAS if method == "mRMR" else BINS
         g = g[g["param"].isin(allowed)].sort_values("param").reset_index(drop=True)
         g["pos"] = np.arange(len(g))
-        g["TA"] = g["TA"] * 100.0
         g["default"] = np.isclose(g["param"], PARAM_DEFAULT[method]).astype(int)
         g["panel"] = ch
         g["method"] = method
@@ -1629,7 +1641,7 @@ def prep_si_fig7():
                                         "cac_pool_axis_sonar.csv"))),
              seeds=None),
         dict(ds="spambase", tag="b", title="CAC resampling noise \u2014 spambase",
-             sub="p = 57, n$_{test}$ = 2,760",
+             sub="p = 57, n$_{test}$ = 2,761",
              prod=path(RES, "spambase", "summary_spambase_cac.csv"),
              split=sorted(glob.glob(path(SV, "data", "spambase_split", "*",
                                          "cac_replicate_spambase_s*.csv"))),

@@ -142,21 +142,39 @@ class TestFigureRegistry(unittest.TestCase):
 
 
 class TestShippedInputs(unittest.TestCase):
-    def test_no_raw_datasets_are_redistributed(self):
-        # Prepared datasets may exist locally after running experiments, but
-        # every dataset directory must be ignored so none are committed.
+    def test_all_datasets_are_shipped_ready(self):
+        # Every dataset is redistributed at the path read by its loader.
         cfg = Config()
-        ignore = pathlib.Path(ROOT, ".gitignore").read_text(
-            encoding="utf-8").splitlines()
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "prepare_data", os.path.join(ROOT, "data", "prepare.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
         for name in cfg.dataset_names:
-            rel = cfg.dataset(name)["file"].replace("\\", "/")
-            parts = rel.split("/")
-            self.assertGreaterEqual(len(parts), 2, rel)
-            prefix = "/".join(parts[:2]) + "/"
-            self.assertIn(prefix, ignore, name)
+            self.assertTrue(mod._is_present(name, cfg.dataset(name)), name)
         for rel in ("data/prepare.py", "data/make_synthetic.py",
                     "configs/data_sources.yaml"):
             self.assertTrue(os.path.exists(os.path.join(ROOT, rel)), rel)
+
+    def test_only_caches_and_outputs_are_gitignored(self):
+        ignore = pathlib.Path(ROOT, ".gitignore").read_text(
+            encoding="utf-8").splitlines()
+        for pattern in ("/cache/", "/results/", "/logs/",
+                        "paper/final_assets/figures/*"):
+            self.assertIn(pattern, ignore)
+        # Datasets must not be ignored wholesale.
+        cfg = Config()
+        for name in cfg.dataset_names:
+            rel = cfg.dataset(name)["file"].replace("\\", "/")
+            prefix = "/".join(rel.split("/")[:2]) + "/"
+            self.assertNotIn(prefix, ignore, name)
+        # Binary dataset payloads must stay unignored despite global *.npz/*.pkl.
+        for pattern in ("!data/ovarian/ovarian.npz",
+                        "!data/prostate/prostate.npz",
+                        "!data/syn_cls/data.npz",
+                        "!data/syn_reg/data.npz",
+                        "!data/newsgroups20/20newsgroup_vectorized_py3.pkl"):
+            self.assertIn(pattern, ignore)
 
     def test_supplementary_registry_is_present(self):
         for rel in ("supplementary/registry.yaml",

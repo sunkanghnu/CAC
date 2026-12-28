@@ -77,7 +77,8 @@ def heartdisease(file):
 
 
 def sonar(file):
-    df = pd.read_csv(file)                      # matches original: first row treated as header
+    # sonar.csv is headerless: the first line is the first sample (UCI MLR #151).
+    df = pd.read_csv(file, header=None)
     le = LabelEncoder()
     y = le.fit_transform(df.iloc[:, -1])
     X = df.iloc[:, :-1].values.astype(float)
@@ -86,7 +87,8 @@ def sonar(file):
 
 
 def spambase(file):
-    df = pd.read_csv(file, na_values='?')       # matches original: first row treated as header
+    # spambase.data is headerless: the first line is the first sample (UCI MLR #94).
+    df = pd.read_csv(file, header=None, na_values='?')
     df.replace('?', np.nan, inplace=True)
     df = df.dropna(axis=0)
     X = df.iloc[:, :-1].values
@@ -253,13 +255,14 @@ def parkinsons(file):
 
 
 def ionosphere(file):
-    # local ionosphere.data is tab-separated; try comma first, then auto-detect on failure
+    # ionosphere.data is headerless tab-separated: the first line is the first sample (UCI MLR #52).
+    # try comma first, then auto-detect delimiter on failure
     try:
-        df = pd.read_csv(file)
+        df = pd.read_csv(file, header=None)
         if df.shape[1] == 1:
             raise ValueError("single column, need delimiter detection")
     except Exception:
-        df = pd.read_csv(file, sep=None, engine="python")
+        df = pd.read_csv(file, header=None, sep=None, engine="python")
     X = df.iloc[:, :-1].values.astype(float)
     y_raw = df.iloc[:, -1]
     if y_raw.dtype.kind in "OUS":  # original UCI labels are g/b chars; map to 0/1
@@ -425,8 +428,8 @@ def newsgroups20(file):
     from sklearn.datasets import fetch_20newsgroups_vectorized
     from sklearn.preprocessing import normalize
     from scipy.sparse import csr_matrix
-    tr = fetch_20newsgroups_vectorized(subset="train")
-    te = fetch_20newsgroups_vectorized(subset="test")
+    tr = fetch_20newsgroups_vectorized(subset="train", data_home=file)
+    te = fetch_20newsgroups_vectorized(subset="test", data_home=file)
     X_tr, y_tr = tr.data, tr.target
     X_te, y_te = te.data, te.target
     # size control: sample 2000 train/test each with fixed seed (orig 11314/7532)

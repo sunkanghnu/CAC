@@ -235,9 +235,10 @@ def plett(ax, ch):
                 fontsize=st.FS['panel'], weight='bold', color=st.C_INK, zorder=20)
 
 gs = GridSpec(2, 2, figure=fig, left=0.075, right=0.985, top=0.965, bottom=0.112,
-              wspace=0.24, hspace=0.34)
+              wspace=0.275, hspace=0.34, width_ratios=[1, 1.145])
 
 ax = fig.add_subplot(gs[0, 0])
+ax_a = ax
 ax.axhline(50, color=st.C_INK, ls=(0, (1, 2)), lw=.8, alpha=.55, zorder=0)
 for g in GRPS:
     lo = np.nanpercentile(np.array(boot_curves[g]), 2.5, axis=0)
@@ -257,6 +258,7 @@ st.clean(ax, grid='y'); plett(ax, 'a')
 POS_A = ax.get_position()
 
 ax = fig.add_subplot(gs[0, 1])
+ax_b = ax
 OB = ['A', 'BC', 'D', 'E', 'F', 'G']
 LB = ['$\\leq$-%s' % NL, '(-%s,%s)' % (NL, NL), '[%s,0.20)' % NL,
       '[0.20,0.30)', '[0.30,0.50)', '$\\geq$0.50']
@@ -307,6 +309,7 @@ ax.set_position([p.x0, POS_A.y0, p.width, POS_A.height])
 st.clean(ax, grid='y'); plett(ax, 'b')
 
 ax = fig.add_subplot(gs[1, 0])
+ax_c = ax
 x = np.arange(len(ESB))
 # right-half violins: bootstrap distribution of the AUC itself
 # violins: bootstrap distribution of the AUC itself, mirroring panel (b)
@@ -361,7 +364,7 @@ for kd, g in D.groupby('kind'):
               g.rbp.median(), g.rbp.quantile(.1), g.rbp.quantile(.9),
               100 * (g.rbp > 70).mean()))
 
-gsd = gs[1, 1].subgridspec(2, 2, width_ratios=[1, .19], height_ratios=[.19, 1],
+gsd = gs[1, 1].subgridspec(2, 2, width_ratios=[1, .13], height_ratios=[.19, 1],
                            wspace=.02, hspace=.02)
 GXc = np.linspace(-0.25, 0.95, 220)
 GYc = np.linspace(0, 100, 160)
@@ -430,6 +433,17 @@ axs.set_xticks([]); axs.tick_params(left=False, labelleft=False, right=False)
 for s in ('top', 'right', 'bottom'):
     axs.spines[s].set_visible(False)
 axs.tick_params(left=False)
+
+# Match all four plotting axes (a, b, c, d main scatter) to one common width.
+POS_D = ax.get_position()
+POS_C = ax_c.get_position()
+ax_a.set_position([POS_A.x0, POS_A.y0, POS_D.width, POS_A.height])
+ax_b.set_position([POS_D.x0, POS_A.y0, POS_D.width, POS_A.height])
+ax_c.set_position([POS_C.x0, POS_C.y0, POS_D.width, POS_C.height])
+print('pos a final', np.round(ax_a.get_position().bounds, 4),
+      'pos b final', np.round(ax_b.get_position().bounds, 4),
+      'pos c final', np.round(ax_c.get_position().bounds, 4),
+      'pos d', np.round(POS_D.bounds, 4))
 
 hd = [ax.scatter([], [], s=11, color=cc, edgecolors='none', label=lb)
       for lb, cc in (('supervised', st.C_SUPER), ('unsupervised', st.C_UNSUP))]

@@ -1,98 +1,72 @@
 # Datasets
 
-No raw datasets are redistributed in this repository. The data preparation
-code lives here (`prepare.py`, `make_synthetic.py`); every real dataset is
-downloaded from its public source and converted into the file or directory
-layout expected by `fseval/datasets.py`. `configs/data_sources.yaml` records
-the direct URL, canonical page, optional post-processor, and local destination
-of each dataset.
+All 24 datasets are bundled in this repository under `data/` at the paths read
+by `fseval/datasets.py`, so the experiment runs from a fresh clone without
+downloading data or editing paths. Only loader-ready files are tracked; archives,
+PDFs, duplicate downloads and raw conversion intermediates are excluded by
+`.gitignore`. `configs/data_sources.yaml` records the canonical public source
+and `configs/datasets.yaml` records the path and loader for each dataset.
 
-## Quick start
+## Bundled files
 
-From the repository root, after installing the Python requirements
-(`pip install -r requirements.txt`, or `python manage.py install`):
+| dataset | loader file(s) under `data/` |
+| --- | --- |
+| Heart Disease | `Heart Disease/processed.cleveland.data` |
+| Sonar | `sonar/sonar.csv` |
+| Spambase | `spambase/spambase.data` |
+| Student Success | `student success/data.csv` |
+| Creditcard | `creditcard/creditcard.csv` |
+| Automobile | `automobile/imports-85.data` |
+| Communities Crime | `communities and crime/communities.data` |
+| Wine Quality | `wine quality/winequality-white.txt` |
+| Water Quality | `water quality/water_dataset.mat` |
+| Traffic | `traffic/traffic_dataset.mat` |
+| Bankruptcy | `bankruptcy/bankruptcy.csv` |
+| Obesity | `obesity/ObesityDataSet_raw_and_data_sinthetic.csv` |
+| Parkinsons | `parkinsons/parkinsons.data` |
+| Ionosphere | `ionosphere/ionosphere.data` |
+| Yeast | `yeast/yeast.arff` |
+| TOX 171 | `TOX_171/TOX_171.mat` |
+| Gisette | `gisette/GISETTE/gisette_train.data`, `gisette_valid.data`, `gisette_train.labels`, `gisette/gisette_valid.labels` |
+| Ovarian Cancer | `ovarian/ovarian.npz` |
+| Prostate | `prostate/prostate.npz` |
+| 20 Newsgroups | `newsgroups20/20news-bydate_py3.pkz`, `newsgroups20/20newsgroup_vectorized_py3.pkl` |
+| COIL20 | `coil20/COIL20.mat` |
+| Riboflavin | `riboflavin/riboflavin.RData` |
+| Synthetic classification | `syn_cls/data.npz` |
+| Synthetic regression | `syn_reg/data.npz` |
+
+The two synthetic datasets (p = 100, n = 500, seed = 43) can also be regenerated
+deterministically:
 
 ```bash
-python manage.py data --all                 # download/convert all 24 datasets
-python manage.py data --status              # show what is present / missing
-python manage.py data --dataset spambase    # fetch one named dataset
-python manage.py data --dataset ovarian yeast riboflavin
-python manage.py data --synthetic --force   # regenerate the two simulated sets
-python manage.py data --force --dataset sonar  # re-download one dataset
+python data/prepare.py --synthetic --force
 ```
 
-Existing datasets are skipped by default; add `--force` to replace them.
-`--all` downloads all 22 real datasets, converts them to the loader formats,
-and generates the two simulated datasets. URLs that cannot be fetched (for
-example due to a temporary network block) are reported with their canonical
-page and expected local path so they can be placed manually. No raw dataset
-files should be committed to Git; the dataset directories are ignored in
-`.gitignore`.
+## Checking and refreshing
 
+From the repository root, after installing dependencies:
+
+```bash
+python manage.py data --status                 # should report 24/24 ready
+python manage.py data --dataset spambase       # re-fetch one dataset
+python manage.py data --dataset ovarian yeast riboflavin
+python manage.py data --all                    # re-fetch all datasets
+```
+
+Existing datasets are skipped by default; add `--force` to replace them. The
+preparation script (`prepare.py`) downloads from the URLs in
+`configs/data_sources.yaml` and converts them into the same loader-ready paths.
 A local archive can still be unpacked explicitly:
 
 ```bash
 python manage.py data --archive /path/to/archive.zip --dataset gisette
 ```
 
-Note: the Creditcard conversion reads the UCI `.xls` workbook and therefore
-requires `xlrd` (listed in `requirements.txt`). The Prostate source host has an
-incomplete TLS certificate chain, so its entry sets `verify_ssl: false`; this
-only affects that one dataset download.
+## Provenance and attribution
 
-## Simulated data
-
-The two simulated datasets are generated deterministically by the shared code:
-
-```bash
-python data/prepare.py --synthetic --force
-```
-
-This writes `syn_cls/data.npz` and `syn_reg/data.npz` (p = 100, n = 500,
-seed = 43). `python manage.py data --all` also generates them if they are
-missing.
-
-## Source links and expected paths
-
-| dataset | provider | expected path (under `data/`) |
-| --- | --- | --- |
-| Heart Disease | UCI ML Repository (id 45) | `Heart Disease/processed.cleveland.data` |
-| Sonar | UCI ML Repository (id 151) | `sonar/sonar.csv` |
-| Spambase | UCI ML Repository (id 94) | `spambase/spambase.data` |
-| Student Success | UCI ML Repository (id 697) | `student success/data.csv` |
-| Creditcard | UCI ML Repository (id 350) | `creditcard/creditcard.csv` |
-| Automobile | UCI ML Repository (id 10) | `automobile/imports-85.data` |
-| Communities Crime | UCI ML Repository (id 183) | `communities and crime/communities.data` |
-| Wine Quality | UCI ML Repository (id 186) | `wine quality/winequality-white.txt` |
-| Water Quality | UCI ML Repository (id 733) | `water quality/water_dataset.mat` |
-| Traffic | UCI ML Repository (id 608) | `traffic/traffic_dataset.mat` |
-| Bankruptcy | UCI ML Repository (id 572) | `bankruptcy/bankruptcy.csv` |
-| Obesity | UCI ML Repository (id 544) | `obesity/ObesityDataSet_raw_and_data_sinthetic.csv` |
-| Parkinsons | UCI ML Repository (id 174) | `parkinsons/parkinsons.data` |
-| Ionosphere | UCI ML Repository (id 52) | `ionosphere/ionosphere.data` |
-| Yeast | Mulan multi-label benchmark (MEKA mirror) | `yeast/yeast.arff` |
-| TOX 171 | Feature Selection @ ASU / scikit-feature | `TOX_171/TOX_171.mat` |
-| Gisette | UCI ML Repository (id 170) | `gisette/` |
-| Ovarian Cancer | ELVIRA DBCRepository (NCI-PBSII) | `ovarian/` |
-| Prostate | Singh et al. (Western University mirror) | `prostate/` |
-| 20 Newsgroups | scikit-learn `fetch_20newsgroups_vectorized` | `newsgroups20/` |
-| COIL20 | Columbia COIL-20 (MATLAB release via scikit-feature) | `coil20/COIL20.mat` |
-| Riboflavin | R `hdi` package (CRAN archive, v0.1-7) | `riboflavin/` |
-| Synthetic classification | generated by `make_synthetic.py` | `syn_cls/data.npz` |
-| Synthetic regression | generated by `make_synthetic.py` | `syn_reg/data.npz` |
-
-Canonical pages and direct URLs are in `configs/data_sources.yaml`, and the
-same source pages are listed in Extended Data Table 1 of the manuscript.
-Some archives require a small documented conversion to match the manuscript
-preprocessing: Sonar is extracted from its UCI zip; Student Success is
-extracted from its UCI zip; Creditcard is converted from `.xls` and drops the
-ID column; Bankruptcy drops the two flag columns; Obesity encodes categorical
-fields and maps the seven BMI labels to four classes; Yeast is rotated and
-reordered from the MEKA mirror to match the Mulan union release; Ovarian is converted from the public ELVIRA `.dbc` release and Prostate from
-the public Singh `.rda` file to compressed `.npz` containers; Riboflavin extracts `riboflavin.RData` from the
-CRAN source package. The 20 Newsgroups data are downloaded by scikit-learn into
-`data/newsgroups20/` so later runs reuse the local cache.
-
-Directory entries are read by the corresponding loader in
-`fseval/datasets.py`, which documents the expected file names inside each
-directory. No dataset is redistributed in this repository.
+Canonical pages and direct URLs are recorded in `configs/data_sources.yaml` and
+summarised in Extended Data Table 1 of the manuscript. Dataset licences and
+citation requirements remain with the original providers; users should cite the
+sources listed in `configs/data_sources.yaml`. Bundled data files are tracked by
+Git; runtime caches and generated result tables are ignored by `.gitignore`.

@@ -44,7 +44,7 @@ paper/final_assets/     V4 figure/table pipeline for all main / ED / SI items
   build.py              registry, single-item rebuild, --verify
   style.py, palette.py, format.csv, inventory.csv, provenance.csv
   data/, figures/, tables/   generated outputs (not tracked)
-data/                   data preparation code (no raw datasets are redistributed)
+data/                   bundled datasets at loader-ready paths + preparation code
 results/                result tables: per-dataset summaries and cross-dataset tables
 cache/                  empty; created on the first run
 tests/                  static checks and a small end-to-end run
@@ -70,22 +70,24 @@ python manage.py install --optional  # torch, HSIC-Lasso, HITON-PC backends
 
 ## Data
 
-No raw datasets are redistributed in this repository. `configs/data_sources.yaml`
-lists the canonical public source and expected local path of every real dataset;
-`data/README.md` gives the same list. The two simulated datasets are generated
-deterministically by the shared code.
+All 24 datasets are redistributed under `data/` at the exact paths read by
+`fseval/datasets.py`, so a fresh clone can run without downloading or editing
+paths. `configs/data_sources.yaml` records the canonical public source of each
+dataset and `data/README.md` gives the same list. Only loader-ready data files
+are tracked: archives, PDFs, raw conversion intermediates and downloaded
+duplicates are excluded. The two simulated datasets (`syn_cls`, `syn_reg`) are
+shipped as `data.npz` and can also be regenerated deterministically.
 
 ```bash
-python manage.py data --status                 # present / missing per dataset
+python manage.py data --status                 # should report 24/24 ready
 python manage.py data --synthetic              # regenerate syn_cls, syn_reg
-python manage.py data --dataset spambase       # fetch a set with a direct URL
-python manage.py data --all                    # fetch everything that has a URL
-python manage.py data --archive gisette.zip --dataset gisette
+python manage.py data --dataset spambase       # replace one dataset
+python manage.py data --all                    # re-fetch everything
 ```
 
-Once downloaded files sit at the paths declared in `configs/datasets.yaml`,
-the experiment runs unchanged: no code edit, no absolute path. Dataset source
-links are also listed in Extended Data Table 1 of the manuscript.
+Dataset source links are listed in Extended Data Table 1 of the manuscript.
+Upstream dataset licences and attribution requirements remain with their
+original providers.
 
 ## Test
 
@@ -180,7 +182,7 @@ reproducible.
 - **Task models.** Five downstream models per task use the fixed settings in `configs/models.yaml`, with any per-dataset overrides in `configs/datasets.yaml`. No per-subset hyperparameter tuning is performed in the main analysis.
 - **Clustering.** KMS, AGC and SPC take the dataset's `num_clusters`; SPC uses `n_neighbors: 10`; DBC is HDBSCAN, with per-dataset `min_cluster_size` and `min_samples`; BIR is BIRCH with default settings. Cluster labels are matched to ground-truth classes by optimal assignment.
 - **Tuning check.** The separate downstream-model tuning robustness check uses three-fold grid search for SVM (`C`) and random forest (`max_depth`, `min_samples_leaf`) on the training side, implemented in `supplementary/SI-E05_protocol_robustness/tuned_cac.py`.
-- **Release scope.** The repository tracks code, configuration, documentation, registered supplementary packages and the V4 figure/table builders. Raw datasets, caches, generated result tables and rendered figures/tables are excluded by `.gitignore`.
+- **Release scope.** The repository tracks code, configuration, documentation, registered supplementary packages, the V4 figure/table builders, and the loader-ready dataset files under `data/`. Caches (`cache/`), generated result tables (`results/`), logs and rendered figures/tables remain excluded by `.gitignore`.
 
 ## License
 

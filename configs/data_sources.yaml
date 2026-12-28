@@ -11,8 +11,9 @@
 #
 # `python data/prepare.py --dataset NAME` (or `--all`) downloads entries with a
 # `url` or `handler`, unpacks and post-processes them into the path declared in
-# `configs/datasets.yaml`, and regenerates the two simulated datasets. Raw data
-# are never redistributed in this repository.
+# `configs/datasets.yaml`, and regenerates the two simulated datasets. The
+# loader-ready files are bundled under `data/`; archives and intermediates are
+# excluded by `.gitignore`.
 
 datasets:
   heart_disease:

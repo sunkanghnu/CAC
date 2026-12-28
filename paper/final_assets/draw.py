@@ -1293,11 +1293,11 @@ def draw_si_fig13():
         ax.set_ylim(*cl)
         ax2.set_ylim(*tl)
         ax.set_yticks(nice_ticks(cl[0], cl[1], (0.1, 0.05, 0.02, 0.01)))
-        ax2.set_yticks(nice_ticks(tl[0], tl[1], (5.0, 2.0, 1.0, 0.5)))
+        ax2.set_yticks(nice_ticks(tl[0], tl[1], (0.05, 0.02, 0.01, 0.005)))
         ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, p: "%.2f" % v))
-        ax2.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, p: "%.0f" % v))
+        ax2.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, p: "%.2f" % v))
         ax.set_ylabel("CAC", labelpad=3.5)
-        ax2.set_ylabel("TA: task accuracy (%)", labelpad=5.0)
+        ax2.set_ylabel("TA", labelpad=5.0)
         S.clean(ax, grid="y")
         ax2.spines["top"].set_visible(False)
         ax2.spines["left"].set_visible(False)
@@ -1313,7 +1313,7 @@ def draw_si_fig13():
         Line2D([], [], color=S.C_CAC, lw=1.1, marker="o", ms=2.8, mfc="white",
                mew=0.9, label="CAC (left axis)"),
         Line2D([], [], color=S.C_ACC, lw=1.3, ls=(0, (5.0, 1.8)), marker="s",
-               ms=2.4, mfc=S.C_ACC, mew=0, label="TA, task accuracy (right axis)"),
+               ms=2.4, mfc=S.C_ACC, mew=0, label="TA (right axis)"),
         Line2D([], [], color=S.C_GREY, lw=0.7, ls=(0, (2.2, 2.2)),
                label="default setting")]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.992),
