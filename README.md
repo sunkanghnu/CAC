@@ -1,11 +1,10 @@
 # Feature-selection evaluation: CAC, task accuracy and RBP
 
-Code for the manuscript on criterion-validity evaluation of feature-selection
-methods. Thirty supervised and unsupervised selectors are run over 24 datasets
+Code for the manuscript Evaluating Feature-Selection Criteria by Their Concordance with Task Performance. 
+Thirty supervised and unsupervised selectors are run over 24 datasets
 (classification, regression, clustering) at nine subset sizes; each run yields
 the criterion–accuracy correlation (CAC), downstream task accuracy (TA), the
 random-baseline percentile (RBP) and inter-model agreement (Kendall W).
-
 Every stage is cached, so a full experiment is resumable and a figure can be
 rebuilt without recomputing anything.
 
@@ -20,7 +19,7 @@ configs/                experiment, dataset, method and model registries (YAML)
 fseval/                 core package
   config.py             YAML loading, relative path resolution
   datasets.py           the 24 loaders and their preprocessing
-  models.py             task models (16 classifiers / regressors / clusterers)
+  models.py             task models (15 classifiers / regressors / clusterers)
   pipeline.py           per-dataset flow: baseline -> metrics -> methods -> evaluate
   evaluation.py         CAC / RBP / Kendall W
   stats.py              per-subset criterion statistics
